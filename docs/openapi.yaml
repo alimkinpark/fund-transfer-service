@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Remit Service API
+  title: Fund Transfer Service API
   version: 1.0.0
   description: |
     Inter-customer fund transfer API.
@@ -88,7 +88,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
               example:
-                type: urn:problem:remit:validation-failed
+                type: urn:problem:fund-transfer:validation-failed
                 title: Bad Request
                 status: 400
                 code: VALIDATION_FAILED
@@ -115,7 +115,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
               example:
-                type: urn:problem:remit:account-not-found
+                type: urn:problem:fund-transfer:account-not-found
                 title: Not Found
                 status: 404
                 code: ACCOUNT_NOT_FOUND
@@ -129,7 +129,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
               example:
-                type: urn:problem:remit:idempotency-key-reused
+                type: urn:problem:fund-transfer:idempotency-key-reused
                 title: Conflict
                 status: 409
                 code: IDEMPOTENCY_KEY_REUSED
@@ -151,7 +151,7 @@ paths:
               examples:
                 insufficientFunds:
                   value:
-                    type: urn:problem:remit:insufficient-funds
+                    type: urn:problem:fund-transfer:insufficient-funds
                     title: Unprocessable Entity
                     status: 422
                     code: INSUFFICIENT_FUNDS
@@ -160,21 +160,21 @@ paths:
                     timestamp: '2026-12-30T07:33:43.687Z'
                 sameAccount:
                   value:
-                    type: urn:problem:remit:same-account
+                    type: urn:problem:fund-transfer:same-account
                     title: Unprocessable Entity
                     status: 422
                     code: SAME_ACCOUNT
                     detail: Sender and recipient accounts must be different
                 accountNotActive:
                   value:
-                    type: urn:problem:remit:account-not-active
+                    type: urn:problem:fund-transfer:account-not-active
                     title: Unprocessable Entity
                     status: 422
                     code: ACCOUNT_NOT_ACTIVE
                     detail: Sender account is not active
                 currencyNotSupported:
                   value:
-                    type: urn:problem:remit:currency-not-supported
+                    type: urn:problem:fund-transfer:currency-not-supported
                     title: Unprocessable Entity
                     status: 422
                     code: CURRENCY_NOT_SUPPORTED
@@ -280,7 +280,7 @@ components:
       properties:
         type:
           type: string
-          example: urn:problem:remit:insufficient-funds
+          example: urn:problem:fund-transfer:insufficient-funds
         title:
           type: string
           example: Unprocessable Entity

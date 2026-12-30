@@ -1,4 +1,4 @@
-# remit-service
+# fund-transfer-service
 
 RESTful API layanan transfer dana antar-nasabah dengan Spring Boot 3.5, Java 21, dan PostgreSQL 17.
 
@@ -51,8 +51,8 @@ PostgreSQL              advisory lock, row lock, cek aturan, update saldo, inser
 Struktur package:
 
 ```text
-com.alimkinpark.remit/
-├── RemitServiceApplication.java
+com.alimkinpark.transfer/
+├── FundTransferServiceApplication.java
 ├── config/
 ├── controller/
 ├── service/
@@ -206,7 +206,7 @@ Error (RFC 9457):
 
 ```json
 {
-  "type": "urn:problem:remit:insufficient-funds",
+  "type": "urn:problem:fund-transfer:insufficient-funds",
   "title": "Unprocessable Entity",
   "status": 422,
   "code": "INSUFFICIENT_FUNDS",
@@ -233,7 +233,7 @@ Error (RFC 9457):
 | 429 | `RATE_LIMIT_EXCEEDED` | kuota habis, ada `Retry-After` |
 | 500 | `INTERNAL_ERROR` | error tak terduga, detail tidak dibocorkan |
 
-Spec lengkap: [`docs/openapi.yaml`](docs/openapi.yaml). Koleksi Postman: [`postman/remit-service.postman_collection.json`](postman/remit-service.postman_collection.json).
+Spec lengkap: [`docs/openapi.yaml`](docs/openapi.yaml). Koleksi Postman: [`postman/fund-transfer-service.postman_collection.json`](postman/fund-transfer-service.postman_collection.json).
 
 ## Menjalankan dengan Docker Compose
 
@@ -254,9 +254,9 @@ Konfigurasi lewat `.env` (contoh di `.env.example`):
 
 | Variabel | Default | Keterangan |
 |---|---|---|
-| `POSTGRES_DB` | `remit` | nama database |
-| `POSTGRES_USER` | `remit` | user database |
-| `POSTGRES_PASSWORD` | `remit` | password database |
+| `POSTGRES_DB` | `fund_transfer` | nama database |
+| `POSTGRES_USER` | `fund_transfer` | user database |
+| `POSTGRES_PASSWORD` | `fund_transfer` | password database |
 | `POSTGRES_PORT` | `5432` | port host database |
 | `SERVER_PORT` | `8080` | port host aplikasi |
 | `API_KEYS` | `demo-api-key-change-me` | daftar API key dipisah koma |
@@ -302,7 +302,7 @@ Butuh Java 21+, Maven 3.9+, dan PostgreSQL 17 yang bisa diakses.
 
 ```bash
 docker compose up -d db   # atau siapkan PostgreSQL sendiri
-DB_URL=jdbc:postgresql://localhost:5432/remit DB_USERNAME=remit DB_PASSWORD=remit \
+DB_URL=jdbc:postgresql://localhost:5432/fund_transfer DB_USERNAME=fund_transfer DB_PASSWORD=fund_transfer \
 API_KEYS=demo-api-key-change-me mvn spring-boot:run
 ```
 

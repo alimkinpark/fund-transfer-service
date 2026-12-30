@@ -2,9 +2,9 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-remit}
-      POSTGRES_USER: ${POSTGRES_USER:-remit}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-remit}
+      POSTGRES_DB: ${POSTGRES_DB:-fund_transfer}
+      POSTGRES_USER: ${POSTGRES_USER:-fund_transfer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fund_transfer}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -23,9 +23,9 @@ services:
       db:
         condition: service_healthy
     environment:
-      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-remit}
-      DB_USERNAME: ${POSTGRES_USER:-remit}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-remit}
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-fund_transfer}
+      DB_USERNAME: ${POSTGRES_USER:-fund_transfer}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-fund_transfer}
       API_KEYS: ${API_KEYS:-demo-api-key-change-me}
       RATE_LIMIT_CAPACITY: ${RATE_LIMIT_CAPACITY:-10}
       RATE_LIMIT_PERIOD: ${RATE_LIMIT_PERIOD:-PT1M}

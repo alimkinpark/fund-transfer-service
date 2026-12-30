@@ -12,9 +12,9 @@
     </parent>
 
     <groupId>com.alimkinpark</groupId>
-    <artifactId>remit-service</artifactId>
+    <artifactId>fund-transfer-service</artifactId>
     <version>1.0.0</version>
-    <name>remit-service</name>
+    <name>fund-transfer-service</name>
     <description>RESTful API for inter-customer fund transfers</description>
 
     <properties>
