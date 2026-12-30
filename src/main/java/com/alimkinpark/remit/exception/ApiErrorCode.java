@@ -1,0 +1,21 @@
+package com.alimkinpark.remit.exception;
+
+import com.alimkinpark.remit.exception.ApiErrorCode;
+
+public enum ApiErrorCode {
+    VALIDATION_FAILED,
+    UNAUTHORIZED,
+    RATE_LIMIT_EXCEEDED,
+    ACCOUNT_NOT_FOUND,
+    SAME_ACCOUNT,
+    ACCOUNT_NOT_ACTIVE,
+    CURRENCY_NOT_SUPPORTED,
+    INSUFFICIENT_FUNDS,
+    IDEMPOTENCY_KEY_REUSED,
+    IDEMPOTENCY_IN_PROGRESS,
+    CONCURRENT_MODIFICATION,
+    MALFORMED_REQUEST,
+    METHOD_NOT_ALLOWED,
+    UNSUPPORTED_MEDIA_TYPE,
+    INTERNAL_ERROR
+}

@@ -36,13 +36,32 @@ TransferRepository      panggil SELECT ... FROM fn_transfer_funds(...)
 PostgreSQL              advisory lock, row lock, cek aturan, update saldo, insert transfer + ledger
 ```
 
-| Komponen | Tanggung jawab |
-|---|---|
-| `common` | `ApiException`, `GlobalExceptionHandler`, `ErrorResponse`, `TraceIdFilter` |
-| `security` | `ApiKeyAuthFilter`, `ApiKeyProperties` |
-| `ratelimit` | `TokenBucketRateLimiter`, `RateLimitFilter`, `RateLimitProperties` |
-| `transfer` | `TransferController`, `TransferService`, `TransferRepository`, `RequestHasher`, `SqlErrorTranslator` |
-| `db/migration` | Flyway: `V1__init_schema.sql` (tabel + function), `V2__seed_data.sql` (data awal) |
+| Package | Isi | Tanggung jawab |
+|---|---|---|
+| `config` | `ApiKeyProperties`, `RateLimitProperties` | binding konfigurasi environment |
+| `controller` | `TransferController` | endpoint HTTP, validasi bean validation |
+| `service` | `TransferService`, `TransferResult`, `RequestHasher`, `TokenBucketRateLimiter` | aturan bisnis, idempotency, rate limiter |
+| `repository` | `TransferRepository` | panggil `fn_transfer_funds` |
+| `entity` | `Transfer` | representasi baris tabel `transfers` |
+| `dto` | `TransferRequest`, `TransferResponse`, `ErrorResponse`, `FieldValidationError` | kontrak request/response |
+| `exception` | `ApiErrorCode`, `ApiException`, `GlobalExceptionHandler`, `SqlErrorTranslator` | error domain, pemetaan SQLSTATE, response RFC 9457 |
+| `filter` | `TraceIdFilter`, `ApiKeyAuthFilter`, `RateLimitFilter` | trace id, autentikasi, rate limiting |
+| `db/migration` | `V1__init_schema.sql`, `V2__seed_data.sql` | Flyway: tabel, function, data awal |
+
+Struktur package:
+
+```text
+com.alimkinpark.remit/
+├── RemitServiceApplication.java
+├── config/
+├── controller/
+├── service/
+├── repository/
+├── entity/
+├── dto/
+├── exception/
+└── filter/
+```
 
 ### Kenapa JDBC + function database
 
