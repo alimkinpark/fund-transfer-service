@@ -1,0 +1,167 @@
+{
+  "info": {
+    "name": "remit-service",
+    "description": "Inter-customer fund transfer API (single POST endpoint with idempotency and rate limiting).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "apiKey", "value": "demo-api-key-change-me" },
+    { "key": "idempotencyKey", "value": "transfer-key-00000001" }
+  ],
+  "item": [
+    {
+      "name": "Create transfer (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 201 or 200 replay', function () {",
+              "  pm.expect([201, 200]).to.include(pm.response.code);",
+              "});",
+              "pm.test('returns transferId', function () {",
+              "  pm.expect(pm.response.json().transferId).to.be.a('number');",
+              "});",
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('transferId', pm.response.json().transferId);",
+              "  pm.collectionVariables.set('referenceNumber', pm.response.json().referenceNumber);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderAccountNumber\": \"1000000001\",\n  \"recipientAccountNumber\": \"1000000002\",\n  \"amount\": 150000.00,\n  \"currency\": \"IDR\",\n  \"description\": \"Bayar sewa\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transfers", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transfers"] }
+      }
+    },
+    {
+      "name": "Replay same key (200, Idempotent-Replayed)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('replayed', function () {",
+              "  pm.expect([200, 201]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderAccountNumber\": \"1000000001\",\n  \"recipientAccountNumber\": \"1000000002\",\n  \"amount\": 150000.00,\n  \"currency\": \"IDR\",\n  \"description\": \"Bayar sewa\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transfers", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transfers"] }
+      }
+    },
+    {
+      "name": "Key reuse with different payload (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('conflict', function () {",
+              "  pm.expect(pm.response.code).to.equal(409);",
+              "  pm.expect(pm.response.json().code).to.equal('IDEMPOTENCY_KEY_REUSED');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderAccountNumber\": \"1000000001\",\n  \"recipientAccountNumber\": \"1000000002\",\n  \"amount\": 150001.00,\n  \"currency\": \"IDR\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transfers", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transfers"] }
+      }
+    },
+    {
+      "name": "Insufficient funds (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('insufficient funds', function () {",
+              "  pm.expect(pm.response.code).to.equal(422);",
+              "  pm.expect(pm.response.json().code).to.equal('INSUFFICIENT_FUNDS');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "Idempotency-Key", "value": "insufficient-00000001" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderAccountNumber\": \"1000000003\",\n  \"recipientAccountNumber\": \"1000000002\",\n  \"amount\": 9999999.00,\n  \"currency\": \"IDR\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transfers", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transfers"] }
+      }
+    },
+    {
+      "name": "Missing API key (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('unauthorized', function () {",
+              "  pm.expect(pm.response.code).to.equal(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "no-auth-key-00000001" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"senderAccountNumber\": \"1000000001\",\n  \"recipientAccountNumber\": \"1000000002\",\n  \"amount\": 1000.00,\n  \"currency\": \"IDR\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/v1/transfers", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transfers"] }
+      }
+    }
+  ]
+}

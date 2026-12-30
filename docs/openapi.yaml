@@ -1,0 +1,322 @@
+openapi: 3.0.3
+info:
+  title: Remit Service API
+  version: 1.0.0
+  description: |
+    Inter-customer fund transfer API.
+
+    - Authenticate every `/api/**` request with `X-API-Key`.
+    - Send `Idempotency-Key` on every transfer. Replaying the same key with the same payload
+      returns the original result (`200`, `Idempotent-Replayed: true`) without moving money again.
+    - Reusing a key with a different payload returns `409 IDEMPOTENCY_KEY_REUSED`.
+    - Errors use RFC 9457 Problem Details plus a stable `code` field.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/transfers:
+    post:
+      operationId: createTransfer
+      summary: Transfer funds between two customer accounts
+      description: |
+        Atomically debits the sender and credits the recipient inside one PostgreSQL function
+        call. Accounts are row-locked in ascending id order to avoid deadlocks; concurrent
+        requests with the same idempotency key are serialized by an advisory lock.
+
+        Rate limit: default 10 requests per minute per API key. Responses carry
+        `X-RateLimit-Limit` and `X-RateLimit-Remaining`; rejections carry `Retry-After`.
+      parameters:
+        - name: X-API-Key
+          in: header
+          required: true
+          schema:
+            type: string
+          description: API key identifying the calling client.
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9_-]{8,64}$'
+          description: |
+            Client-generated unique key for this transfer attempt. Scoped per API key.
+            Retries of the same transfer must reuse the key and payload.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+            examples:
+              default:
+                value:
+                  senderAccountNumber: "1000000001"
+                  recipientAccountNumber: "1000000002"
+                  amount: 150000.00
+                  currency: IDR
+                  description: Bayar sewa
+      responses:
+        '201':
+          description: Transfer created and booked.
+          headers:
+            X-Trace-Id:
+              $ref: '#/components/headers/X-Trace-Id'
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+        '200':
+          description: Replay of an already completed transfer with the same idempotency key and payload.
+          headers:
+            Idempotent-Replayed:
+              schema:
+                type: string
+                enum: ['true']
+            X-Trace-Id:
+              $ref: '#/components/headers/X-Trace-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+        '400':
+          description: Validation failed, malformed body, or missing/invalid header.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: urn:problem:remit:validation-failed
+                title: Bad Request
+                status: 400
+                code: VALIDATION_FAILED
+                detail: Request validation failed
+                traceId: 9b2f7f0e-4b1a-4a5e-9d5d-0d5f0b7c9a11
+                timestamp: '2026-12-30T07:33:43.697Z'
+                errors:
+                  - field: amount
+                    message: must be at least 0.01
+        '401':
+          description: Missing or invalid API key.
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Sender or recipient account does not exist.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: urn:problem:remit:account-not-found
+                title: Not Found
+                status: 404
+                code: ACCOUNT_NOT_FOUND
+                detail: Sender account not found
+                traceId: 1c1f0f7e-1f0e-4a5e-8f3e-6d6f2b8a9c22
+                timestamp: '2026-12-30T07:33:43.709Z'
+        '409':
+          description: Idempotency key reused with a different payload, or concurrent modification conflict.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: urn:problem:remit:idempotency-key-reused
+                title: Conflict
+                status: 409
+                code: IDEMPOTENCY_KEY_REUSED
+                detail: Idempotency-Key was already used with a different request payload
+                traceId: 5e1a2b3c-4d5e-4f60-8a7b-9c0d1e2f3a44
+                timestamp: '2026-12-30T07:33:43.676Z'
+        '415':
+          description: Content-Type is not application/json.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Business rule violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                insufficientFunds:
+                  value:
+                    type: urn:problem:remit:insufficient-funds
+                    title: Unprocessable Entity
+                    status: 422
+                    code: INSUFFICIENT_FUNDS
+                    detail: Insufficient balance in sender account
+                    traceId: fe50c8f4-3f5e-4799-9ff1-55005d258a30
+                    timestamp: '2026-12-30T07:33:43.687Z'
+                sameAccount:
+                  value:
+                    type: urn:problem:remit:same-account
+                    title: Unprocessable Entity
+                    status: 422
+                    code: SAME_ACCOUNT
+                    detail: Sender and recipient accounts must be different
+                accountNotActive:
+                  value:
+                    type: urn:problem:remit:account-not-active
+                    title: Unprocessable Entity
+                    status: 422
+                    code: ACCOUNT_NOT_ACTIVE
+                    detail: Sender account is not active
+                currencyNotSupported:
+                  value:
+                    type: urn:problem:remit:currency-not-supported
+                    title: Unprocessable Entity
+                    status: 422
+                    code: CURRENCY_NOT_SUPPORTED
+                    detail: Unsupported currency USD
+        '429':
+          description: Rate limit exceeded for this API key.
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait before retrying.
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/X-RateLimit-Limit'
+            X-RateLimit-Remaining:
+              $ref: '#/components/headers/X-RateLimit-Remaining'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  headers:
+    X-Trace-Id:
+      schema:
+        type: string
+      description: Server-generated trace id for correlating logs.
+    X-RateLimit-Limit:
+      schema:
+        type: integer
+      description: Bucket capacity for the API key.
+    X-RateLimit-Remaining:
+      schema:
+        type: integer
+      description: Tokens left in the bucket after this request.
+  schemas:
+    TransferRequest:
+      type: object
+      additionalProperties: false
+      required: [senderAccountNumber, recipientAccountNumber, amount, currency]
+      properties:
+        senderAccountNumber:
+          type: string
+          pattern: '^\d{10}$'
+          example: "1000000001"
+        recipientAccountNumber:
+          type: string
+          pattern: '^\d{10}$'
+          example: "1000000002"
+        amount:
+          type: number
+          multipleOf: 0.01
+          minimum: 0.01
+          maximum: 99999999999999999.99
+          example: 150000.00
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: Currently only IDR is supported.
+          example: IDR
+        description:
+          type: string
+          maxLength: 140
+          example: Bayar sewa
+    TransferResponse:
+      type: object
+      properties:
+        transferId:
+          type: integer
+          format: int64
+          example: 1
+        referenceNumber:
+          type: string
+          example: TRF-20261230-9D3EC37F64D0
+        senderAccountNumber:
+          type: string
+          example: "1000000001"
+        recipientAccountNumber:
+          type: string
+          example: "1000000002"
+        amount:
+          type: number
+          example: 150000.00
+        currency:
+          type: string
+          example: IDR
+        description:
+          type: string
+          example: Bayar sewa
+        status:
+          type: string
+          enum: [COMPLETED]
+        createdAt:
+          type: string
+          format: date-time
+    ErrorResponse:
+      type: object
+      required: [type, title, status, code, detail, traceId, timestamp]
+      properties:
+        type:
+          type: string
+          example: urn:problem:remit:insufficient-funds
+        title:
+          type: string
+          example: Unprocessable Entity
+        status:
+          type: integer
+          example: 422
+        code:
+          type: string
+          enum:
+            - VALIDATION_FAILED
+            - UNAUTHORIZED
+            - RATE_LIMIT_EXCEEDED
+            - ACCOUNT_NOT_FOUND
+            - SAME_ACCOUNT
+            - ACCOUNT_NOT_ACTIVE
+            - CURRENCY_NOT_SUPPORTED
+            - INSUFFICIENT_FUNDS
+            - IDEMPOTENCY_KEY_REUSED
+            - CONCURRENT_MODIFICATION
+            - MALFORMED_REQUEST
+            - METHOD_NOT_ALLOWED
+            - UNSUPPORTED_MEDIA_TYPE
+            - INTERNAL_ERROR
+        detail:
+          type: string
+        traceId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
