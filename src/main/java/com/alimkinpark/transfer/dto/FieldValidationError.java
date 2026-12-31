@@ -1,6 +1,13 @@
 package com.alimkinpark.transfer.dto;
 
-import com.alimkinpark.transfer.dto.FieldValidationError;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-public record FieldValidationError(String field, String message) {
+@Schema(description = "Field-level validation failure")
+public record FieldValidationError(
+        @Schema(description = "Request field name", example = "amount")
+        String field,
+
+        @Schema(description = "Validation message", example = "must be at least 0.01")
+        String message
+) {
 }

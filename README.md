@@ -13,6 +13,7 @@ Satu endpoint bisnis: `POST /api/v1/transfers`.
 - Autentikasi API key constant-time.
 - Exception handling seragam: RFC 9457 Problem Details + `code` + `traceId`.
 - Unit test dan integration test dengan Testcontainers PostgreSQL.
+- Dokumentasi OpenAPI otomatis (springdoc + Swagger UI).
 - Docker multi-stage dan Docker Compose (PostgreSQL + aplikasi).
 
 ## Arsitektur
@@ -233,7 +234,12 @@ Error (RFC 9457):
 | 429 | `RATE_LIMIT_EXCEEDED` | kuota habis, ada `Retry-After` |
 | 500 | `INTERNAL_ERROR` | error tak terduga, detail tidak dibocorkan |
 
-Spec lengkap: [`docs/openapi.yaml`](docs/openapi.yaml). Koleksi Postman: [`postman/fund-transfer-service.postman_collection.json`](postman/fund-transfer-service.postman_collection.json).
+Dokumentasi OpenAPI dihasilkan otomatis oleh springdoc dari anotasi controller dan DTO:
+
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- Dokumen OpenAPI: http://localhost:8080/v3/api-docs (JSON, OpenAPI 3.1)
+
+Endpoint dokumentasi tidak butuh API key. Koleksi Postman: [`postman/fund-transfer-service.postman_collection.json`](postman/fund-transfer-service.postman_collection.json).
 
 ## Menjalankan dengan Docker Compose
 
