@@ -14,15 +14,15 @@ class RequestHasherTest {
 
     @Test
     void samePayloadProducesSameHash() {
-        assertThat(RequestHasher.hash(request("150000.00", "Bayar sewa")))
-                .isEqualTo(RequestHasher.hash(request("150000.00", "Bayar sewa")));
+        assertThat(RequestHasher.hash(request("150000.00", "Bayar kontrakan")))
+                .isEqualTo(RequestHasher.hash(request("150000.00", "Bayar kontrakan")));
     }
 
     @Test
     void amountScaleIsNormalized() {
-        assertThat(RequestHasher.hash(request("150000", "Bayar sewa")))
-                .isEqualTo(RequestHasher.hash(request("150000.0", "Bayar sewa")))
-                .isEqualTo(RequestHasher.hash(request("150000.00", "Bayar sewa")));
+        assertThat(RequestHasher.hash(request("150000", "Bayar kontrakan")))
+                .isEqualTo(RequestHasher.hash(request("150000.0", "Bayar kontrakan")))
+                .isEqualTo(RequestHasher.hash(request("150000.00", "Bayar kontrakan")));
     }
 
     @Test
@@ -36,8 +36,8 @@ class RequestHasherTest {
 
     @Test
     void differentPayloadProducesDifferentHash() {
-        String base = RequestHasher.hash(request("150000.00", "Bayar sewa"));
-        assertThat(RequestHasher.hash(request("150001.00", "Bayar sewa"))).isNotEqualTo(base);
+        String base = RequestHasher.hash(request("150000.00", "Bayar kontrakan"));
+        assertThat(RequestHasher.hash(request("150001.00", "Bayar kontrakan"))).isNotEqualTo(base);
         assertThat(RequestHasher.hash(request("150000.00", "Bayar listrik"))).isNotEqualTo(base);
     }
 

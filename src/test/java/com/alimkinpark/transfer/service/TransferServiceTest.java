@@ -42,18 +42,18 @@ class TransferServiceTest {
     }
 
     private static TransferRequest validRequest() {
-        return new TransferRequest("1000000001", "1000000002", new BigDecimal("150000.00"), "IDR", "Bayar sewa");
+        return new TransferRequest("1000000001", "1000000002", new BigDecimal("150000.00"), "IDR", "Bayar kontrakan");
     }
 
     private static Transfer storedTransfer() {
         return new Transfer(1L, "TRF-1", "1000000001", "1000000002",
-                new BigDecimal("150000.00"), "IDR", "Bayar sewa", "COMPLETED",
+                new BigDecimal("150000.00"), "IDR", "Bayar kontrakan", "COMPLETED",
                 OffsetDateTime.parse("2026-12-30T10:00:00+07:00"));
     }
 
     private static TransferResponse expectedResponse() {
         return new TransferResponse(1L, "TRF-1", "1000000001", "1000000002",
-                new BigDecimal("150000.00"), "IDR", "Bayar sewa", "COMPLETED",
+                new BigDecimal("150000.00"), "IDR", "Bayar kontrakan", "COMPLETED",
                 OffsetDateTime.parse("2026-12-30T10:00:00+07:00"));
     }
 

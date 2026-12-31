@@ -181,7 +181,7 @@ Body:
   "recipientAccountNumber": "1000000002",
   "amount": 150000.00,
   "currency": "IDR",
-  "description": "Bayar sewa"
+  "description": "Bayar kontrakan"
 }
 ```
 
@@ -197,7 +197,7 @@ Respons sukses `201 Created` (atau `200 OK` untuk replay dengan header `Idempote
   "recipientAccountNumber": "1000000002",
   "amount": 150000.00,
   "currency": "IDR",
-  "description": "Bayar sewa",
+  "description": "Bayar kontrakan",
   "status": "COMPLETED",
   "createdAt": "2026-12-30T07:33:43.612848Z"
 }
@@ -283,7 +283,7 @@ curl -i -X POST http://localhost:8080/api/v1/transfers \
     "recipientAccountNumber": "1000000002",
     "amount": 150000.00,
     "currency": "IDR",
-    "description": "Bayar sewa"
+    "description": "Bayar kontrakan"
   }'
 ```
 
@@ -295,10 +295,10 @@ Ubah `amount` dengan key yang sama: `409 IDEMPOTENCY_KEY_REUSED`.
 
 | Akun | Pemilik | Saldo | Status |
 |---|---|---|---|
-| `1000000001` | Budi Santoso | 5.000.000,00 IDR | ACTIVE |
-| `1000000002` | Siti Rahayu | 2.500.000,00 IDR | ACTIVE |
-| `1000000003` | Andi Wijaya | 1.000.000,00 IDR | ACTIVE |
-| `1000000004` | Andi Wijaya | 500.000,00 IDR | FROZEN |
+| `1000000001` | Mohamad Nuralim | 5.000.000,00 IDR | ACTIVE |
+| `1000000002` | Aprilia Melinda Sari | 2.500.000,00 IDR | ACTIVE |
+| `1000000003` | Azriansyah Danko | 1.000.000,00 IDR | ACTIVE |
+| `1000000004` | Azriansyah Danko | 500.000,00 IDR | FROZEN |
 
 Reset data: `docker compose down -v && docker compose up --build -d`.
 

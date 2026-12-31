@@ -42,7 +42,7 @@ class TransferControllerTest {
               "recipientAccountNumber": "1000000002",
               "amount": 150000.00,
               "currency": "IDR",
-              "description": "Bayar sewa"
+              "description": "Bayar kontrakan"
             }
             """;
 
@@ -65,7 +65,7 @@ class TransferControllerTest {
 
     private static TransferResponse response() {
         return new TransferResponse(1L, "TRF-20261230-abcdef123456", "1000000001", "1000000002",
-                new BigDecimal("150000.00"), "IDR", "Bayar sewa", "COMPLETED",
+                new BigDecimal("150000.00"), "IDR", "Bayar kontrakan", "COMPLETED",
                 OffsetDateTime.parse("2026-12-30T10:00:00+07:00"));
     }
 

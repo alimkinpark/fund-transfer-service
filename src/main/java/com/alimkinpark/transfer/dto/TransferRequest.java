@@ -37,7 +37,7 @@ public record TransferRequest(
         @Pattern(regexp = "[A-Z]{3}", message = "must be a 3-letter uppercase ISO currency code")
         String currency,
 
-        @Schema(description = "Optional transfer note", example = "Bayar sewa", maxLength = 140,
+        @Schema(description = "Optional transfer note", example = "Bayar kontrakan", maxLength = 140,
                 requiredMode = Schema.RequiredMode.NOT_REQUIRED)
         @Size(max = 140, message = "must be at most 140 characters")
         String description

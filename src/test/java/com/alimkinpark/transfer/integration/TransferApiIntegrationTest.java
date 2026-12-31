@@ -91,7 +91,7 @@ class TransferApiIntegrationTest {
                   "recipientAccountNumber": "%s",
                   "amount": %s,
                   "currency": "IDR",
-                  "description": "Bayar sewa"
+                  "description": "Bayar kontrakan"
                 }
                 """.formatted(sender, recipient, amount);
     }
@@ -140,7 +140,7 @@ class TransferApiIntegrationTest {
         assertThat(body.get("recipientAccountNumber").asText()).isEqualTo(ACC_SITI);
         assertThat(body.get("amount").decimalValue()).isEqualByComparingTo("150000.00");
         assertThat(body.get("currency").asText()).isEqualTo("IDR");
-        assertThat(body.get("description").asText()).isEqualTo("Bayar sewa");
+        assertThat(body.get("description").asText()).isEqualTo("Bayar kontrakan");
         assertThat(body.get("status").asText()).isEqualTo("COMPLETED");
         assertThat(body.get("createdAt").asText()).isNotBlank();
         assertThat(response.getHeaders().getFirst("Idempotent-Replayed")).isNull();
@@ -179,10 +179,10 @@ class TransferApiIntegrationTest {
     void replayIsInsensitiveToAmountScaleAndDescriptionWhitespace() throws Exception {
         String key = uniqueKey("replay-normalized");
         String first = """
-                {"senderAccountNumber":"%s","recipientAccountNumber":"%s","amount":150000,"currency":"IDR","description":"  Bayar sewa  "}
+                {"senderAccountNumber":"%s","recipientAccountNumber":"%s","amount":150000,"currency":"IDR","description":"  Bayar kontrakan  "}
                 """.formatted(ACC_BUDI, ACC_SITI);
         String second = """
-                {"senderAccountNumber":"%s","recipientAccountNumber":"%s","amount":150000.00,"currency":"IDR","description":"Bayar sewa"}
+                {"senderAccountNumber":"%s","recipientAccountNumber":"%s","amount":150000.00,"currency":"IDR","description":"Bayar kontrakan"}
                 """.formatted(ACC_BUDI, ACC_SITI);
 
         ResponseEntity<String> r1 = post(key, first);
@@ -410,7 +410,7 @@ class TransferApiIntegrationTest {
 
     @Test
     void parallelDebitsNeverOverdrawAccount() throws Exception {
-        // Andi starts with 1,000,000. 20 parallel transfers of 100,000 -> exactly 10 must succeed.
+        // Azriansyah starts with 1,000,000. 20 parallel transfers of 100,000 -> exactly 10 must succeed.
         int attempts = 20;
         BigDecimal amount = new BigDecimal("100000.00");
         List<Callable<ResponseEntity<String>>> tasks = new ArrayList<>();

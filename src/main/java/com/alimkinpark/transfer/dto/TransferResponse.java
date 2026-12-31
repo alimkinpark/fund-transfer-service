@@ -27,7 +27,7 @@ public record TransferResponse(
         @Schema(example = "IDR")
         String currency,
 
-        @Schema(example = "Bayar sewa")
+        @Schema(example = "Bayar kontrakan")
         String description,
 
         @Schema(example = "COMPLETED")

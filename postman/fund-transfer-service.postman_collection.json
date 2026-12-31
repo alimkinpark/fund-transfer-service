@@ -41,7 +41,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"senderAccountNumber\": \"1000000001\",\n  \"recipientAccountNumber\": \"1000000002\",\n  \"amount\": 150000.00,\n  \"currency\": \"IDR\",\n  \"description\": \"Bayar sewa\"\n}"
+          "raw": "{\n  \"senderAccountNumber\": \"1000000001\",\n  \"recipientAccountNumber\": \"1000000002\",\n  \"amount\": 150000.00,\n  \"currency\": \"IDR\",\n  \"description\": \"Bayar kontrakan\"\n}"
         },
         "url": { "raw": "{{baseUrl}}/api/v1/transfers", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transfers"] }
       }
@@ -70,7 +70,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"senderAccountNumber\": \"1000000001\",\n  \"recipientAccountNumber\": \"1000000002\",\n  \"amount\": 150000.00,\n  \"currency\": \"IDR\",\n  \"description\": \"Bayar sewa\"\n}"
+          "raw": "{\n  \"senderAccountNumber\": \"1000000001\",\n  \"recipientAccountNumber\": \"1000000002\",\n  \"amount\": 150000.00,\n  \"currency\": \"IDR\",\n  \"description\": \"Bayar kontrakan\"\n}"
         },
         "url": { "raw": "{{baseUrl}}/api/v1/transfers", "host": ["{{baseUrl}}"], "path": ["api", "v1", "transfers"] }
       }
